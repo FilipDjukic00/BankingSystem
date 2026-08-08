@@ -1,0 +1,11 @@
+[
+  {
+    "overdraftLimit": 1200.00,
+    "accountNumber": "111-111-111",
+    "owner": "filip",
+    "balance": 20000.00,
+    "transactionHistory": [],
+    "pin": "1234",
+    "accountType": "CHECKING"
+  }
+]

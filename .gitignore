@@ -1,0 +1,27 @@
+# Maven build files
+target/
+
+# NetBeans project files
+nbproject/
+build/
+dist/
+
+# IDE files
+.idea/
+*.iml
+
+# Compiled Java files
+*.class
+
+# Logs
+*.log
+
+# Runtime data
+data/
+
+# Transaction history
+transactions.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
