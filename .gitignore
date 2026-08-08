@@ -5,6 +5,7 @@ target/
 nbproject/
 build/
 dist/
+nbactions.xml
 
 # IDE files
 .idea/
@@ -18,9 +19,8 @@ dist/
 
 # Runtime data
 data/
-
-# Transaction history
 transactions.json
+src/main/resources/accounts.json
 
 # Operating system files
 .DS_Store
