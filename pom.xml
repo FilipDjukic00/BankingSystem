@@ -24,5 +24,11 @@
             <version>5.10.2</version>
             <scope>test</scope>
         </dependency>
+        
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>13.4.0.jre11</version>
+        </dependency>
     </dependencies>
 </project>

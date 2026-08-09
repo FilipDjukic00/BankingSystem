@@ -25,3 +25,6 @@ src/main/resources/accounts.json
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local database configuration
+config/database.properties
