@@ -8,18 +8,134 @@ The project demonstrates **object-oriented design, layered architecture, databas
 
 ## Quick Start
 
+Clone the repository:
+
 ```bash
-git clone <repository-url>
+git clone https://github.com/FilipDjukic00/BankingSystem.git
 cd BankingSystem
+```
+
+### 1. Database Setup
+
+The application uses **Microsoft SQL Server** and expects a database named `BankingSystemDB`.
+
+The repository contains SQL scripts for setting up the database from scratch:
+
+```text
+sql/
+├── 01_CreateDatabase.sql
+├── 02_CreateTables.sql
+└── 03_InsertSampleData.sql
+```
+
+Run the scripts in the following order using **SQL Server Management Studio (SSMS)**.
+
+#### Step 1 — Create the database
+
+Open:
+
+```text
+sql/01_CreateDatabase.sql
+```
+
+and execute it in SSMS.
+
+This creates the database:
+
+```text
+BankingSystemDB
+```
+
+#### Step 2 — Create the tables
+
+Open:
+
+```text
+sql/02_CreateTables.sql
+```
+
+and execute it.
+
+This creates the following tables:
+
+```text
+Accounts
+Transactions
+```
+
+The `Transactions` table contains foreign keys referencing `Accounts(account_number)`.
+
+#### Step 3 — Insert sample data
+
+Open:
+
+```text
+sql/03_InsertSampleData.sql
+```
+
+and execute it.
+
+This inserts three sample accounts that can be used when running the application:
+
+```text
+111-111-111  → filip
+222-222-222  → Marko Markovic
+333-333-333  → Nikola Nikolic
+```
+
+The SQL scripts should be executed **in the specified order** because the tables and foreign key relationships depend on the database being created first.
+
+### 2. Configure the database connection
+
+Copy:
+
+```text
+config/database.properties.example
+```
+
+to:
+
+```text
+config/database.properties
+```
+
+Then update the database credentials for your local SQL Server installation.
+
+Example:
+
+```properties
+db.url=jdbc:sqlserver://localhost:1433;databaseName=BankingSystemDB;encrypt=true;trustServerCertificate=true;
+db.username=banking_app
+db.password=YOUR_PASSWORD_HERE
+```
+
+The `database.properties` file is ignored by Git and should **not** be committed to the repository.
+
+### 3. Run the tests
+
+From the project root, run:
+
+```bash
 mvn clean test
 ```
 
-To run the application:
+Expected result:
 
-1. Create `BankingSystemDB` in **SQL Server Express (SQLEXPRESS)**.
-2. Copy `config/database.properties.example` to `config/database.properties`.
-3. Enter your local SQL Server credentials.
-4. Run `Main.java`.
+```text
+BUILD SUCCESS
+```
+
+The test suite includes both unit tests and SQL integration-style tests, so the SQL Server database must be available and correctly configured before running the full test suite.
+
+### 4. Run the application
+
+After configuring the database, run:
+
+```text
+Main.java
+```
+
+The application starts the console banking system.
 
 ---
 
