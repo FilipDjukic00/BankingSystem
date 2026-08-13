@@ -1,8 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.service;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -17,24 +14,20 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-/**
- *
- * @author UserUser
- */
+
 public class TransactionHistoryService {
+
     private static final String FILE_PATH = "transactions.json";
     private final Gson gson = new GsonBuilder()
-        .registerTypeAdapter(LocalDateTime.class,
-                (com.google.gson.JsonSerializer<LocalDateTime>)
-                        (src, typeOfSrc, context) ->
-                                new com.google.gson.JsonPrimitive(src.toString()))
-        .registerTypeAdapter(LocalDateTime.class,
-                (com.google.gson.JsonDeserializer<LocalDateTime>)
-                        (json, typeOfT, context) ->
-                                LocalDateTime.parse(json.getAsString()))
+            .registerTypeAdapter(LocalDateTime.class,
+                    (com.google.gson.JsonSerializer<LocalDateTime>) (src, typeOfSrc, context)
+                    -> new com.google.gson.JsonPrimitive(src.toString()))
+            .registerTypeAdapter(LocalDateTime.class,
+                    (com.google.gson.JsonDeserializer<LocalDateTime>) (json, typeOfT, context)
+                    -> LocalDateTime.parse(json.getAsString()))
             .setPrettyPrinting()
             .create();
-    
+
     public void addTransaction(TransactionRecord transaction) {
 
         List<TransactionRecord> transactions = loadTransactions();
@@ -42,8 +35,8 @@ public class TransactionHistoryService {
         transactions.add(transaction);
 
         saveTransactions(transactions);
-    }  
-    
+    }
+
     public List<TransactionRecord> loadTransactions() {
 
         File file = new File(FILE_PATH);
@@ -60,7 +53,8 @@ public class TransactionHistoryService {
                 return new ArrayList<>();
             }
 
-            Type listType = new TypeToken<List<TransactionRecord>>() {}.getType();
+            Type listType = new TypeToken<List<TransactionRecord>>() {
+            }.getType();
 
             return gson.fromJson(root, listType);
 
@@ -69,7 +63,7 @@ public class TransactionHistoryService {
             return new ArrayList<>();
         }
     }
-    
+
     private void saveTransactions(List<TransactionRecord> transactions) {
 
         try (FileWriter writer = new FileWriter(FILE_PATH)) {
@@ -80,7 +74,7 @@ public class TransactionHistoryService {
             System.out.println("Unable to save transaction history.");
         }
     }
-    
+
     public List<TransactionRecord> getLastTransactions(int count) {
 
         List<TransactionRecord> transactions = loadTransactions();
@@ -89,11 +83,11 @@ public class TransactionHistoryService {
 
         return transactions.subList(fromIndex, transactions.size());
     }
-    
+
     public List<TransactionRecord> getTransactionsForAccount(String accountNumber) {
 
         return loadTransactions().stream()
-                .filter(transaction ->
-                        accountNumber.equals(transaction.getSenderAccount()) || accountNumber.equals(transaction.getReceiverAccount())).toList();
+                .filter(transaction
+                        -> accountNumber.equals(transaction.getSenderAccount()) || accountNumber.equals(transaction.getReceiverAccount())).toList();
     }
 }

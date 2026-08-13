@@ -1,16 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.model;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
 import com.filip.bankingsystem.exception.InsufficientFundsException;
-/**
- *
- * @author UserUser
- */
+
 public class ForeignCurrencySavingsAccount extends BankAccount implements Reportable {
 
     private static final BigDecimal TAX_RATE = new BigDecimal("0.15");
@@ -56,21 +50,14 @@ public class ForeignCurrencySavingsAccount extends BankAccount implements Report
         );
     }
 
-    /**
-     * Applies interest and automatically deducts 15% tax.
-     */
     public void applyInterest() {
 
-        // Gross interest
         BigDecimal grossInterest = balance.multiply(interestRate).setScale(2, RoundingMode.HALF_UP);
 
-        // Tax amount (15%)
         BigDecimal tax = grossInterest.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
 
-        // Net interest after tax
         BigDecimal netInterest = grossInterest.subtract(tax);
 
-        // Add net interest to balance
         balance = balance.add(netInterest);
 
         addTransaction(

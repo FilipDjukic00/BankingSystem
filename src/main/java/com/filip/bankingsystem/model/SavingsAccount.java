@@ -1,8 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.model;
+
 import com.filip.bankingsystem.exception.InsufficientFundsException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -41,9 +38,6 @@ public class SavingsAccount extends BankAccount implements Reportable {
         addTransaction("Withdrawal: -" + amount + " RSD");
     }
 
-    /**
-     * Adds interest to the current balance. Example: 0.05 = 5%
-     */
     public void applyInterest() {
         BigDecimal interest = balance.multiply(interestRate).setScale(2, RoundingMode.HALF_UP);
 

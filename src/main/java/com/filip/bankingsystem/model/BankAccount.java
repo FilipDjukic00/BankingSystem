@@ -1,4 +1,5 @@
 package com.filip.bankingsystem.model;
+
 import com.filip.bankingsystem.exception.InsufficientFundsException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -52,7 +53,6 @@ public abstract class BankAccount {
         }
     }
 
-    // Pomoćna metoda za uniformno zaokruživanje iznosa
     private BigDecimal sanitizeAmount(BigDecimal amount) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) < 0) {
             return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
@@ -60,7 +60,6 @@ public abstract class BankAccount {
         return amount.setScale(2, RoundingMode.HALF_UP);
     }
 
-    // Getter/Setter kontrole za potklase ako moraju uticati na balance
     protected void setBalance(BigDecimal balance) {
         this.balance = sanitizeAmount(balance);
     }

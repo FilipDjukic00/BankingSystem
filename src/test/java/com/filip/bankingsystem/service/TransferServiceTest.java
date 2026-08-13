@@ -1,8 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.service;
+
 import com.filip.bankingsystem.model.CheckingAccount;
 import org.junit.jupiter.api.Test;
 
@@ -11,11 +8,8 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- *
- * @author UserUser
- */
 public class TransferServiceTest {
+
     @Test
     void transferShouldMoveMoneyBetweenAccounts() throws Exception {
 
@@ -53,6 +47,7 @@ public class TransferServiceTest {
                 receiver.getBalance()
         );
     }
+
     @Test
     void transferShouldThrowExceptionWhenSenderHasInsufficientFunds() {
 

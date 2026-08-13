@@ -1,4 +1,5 @@
 package com.filip.bankingsystem.service;
+
 import com.filip.bankingsystem.model.*;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -15,9 +16,6 @@ import java.util.List;
 import java.io.InputStream;
 import java.io.FileOutputStream;
 
-/**
- * Handles saving and loading bank accounts from a JSON file.
- */
 public class DataManager {
 
     private static final String FILE_PATH = "accounts.json";
@@ -28,15 +26,10 @@ public class DataManager {
             .setPrettyPrinting()
             .create();
 
-    /**
-     * Saves a bank account to the JSON file.
-     *
-     * @param account account to save
-     */
     public DataManager() {
         initializeDataFile();
     }
-    
+
     private void initializeDataFile() {
 
         try {
@@ -52,9 +45,7 @@ public class DataManager {
 
                 try (InputStream input = getClass()
                         .getClassLoader()
-                        .getResourceAsStream(RESOURCE_FILE);
-
-                     FileOutputStream output = new FileOutputStream(dataFile)) {
+                        .getResourceAsStream(RESOURCE_FILE); FileOutputStream output = new FileOutputStream(dataFile)) {
 
                     if (input != null) {
                         input.transferTo(output);
@@ -69,6 +60,7 @@ public class DataManager {
                     + e.getMessage());
         }
     }
+
     public void saveAccounts(List<BankAccount> accounts) {
 
         if (accounts == null) {
@@ -91,11 +83,6 @@ public class DataManager {
         }
     }
 
-    /**
-     * Loads a bank account from the JSON file.
-     *
-     * @return loaded account or null if file is missing or invalid
-     */
     public List<BankAccount> loadAccounts() {
 
         File file = new File(DATA_FILE);
@@ -127,18 +114,19 @@ public class DataManager {
 
                 BankAccount account = switch (type) {
                     case "CHECKING" ->
-                            gson.fromJson(jsonObject, CheckingAccount.class);
+                        gson.fromJson(jsonObject, CheckingAccount.class);
 
                     case "SAVINGS" ->
-                            gson.fromJson(jsonObject, SavingsAccount.class);
+                        gson.fromJson(jsonObject, SavingsAccount.class);
 
                     case "FOREIGN_CURRENCY" ->
-                            gson.fromJson(jsonObject, ForeignCurrencyAccount.class);
+                        gson.fromJson(jsonObject, ForeignCurrencyAccount.class);
 
                     case "FOREIGN_CURRENCY_SAVINGS" ->
-                            gson.fromJson(jsonObject, ForeignCurrencySavingsAccount.class);
+                        gson.fromJson(jsonObject, ForeignCurrencySavingsAccount.class);
 
-                    default -> null;
+                    default ->
+                        null;
                 };
 
                 if (account != null) {
@@ -152,18 +140,21 @@ public class DataManager {
 
         return accounts;
     }
+
     public void addAccount(BankAccount account) {
         List<BankAccount> accounts = loadAccounts();
         accounts.add(account);
         saveAccounts(accounts);
     }
+
     public BankAccount findByAccountNumber(String accountNumber) {
 
         return loadAccounts().stream()
                 .filter(account -> account.getAccountNumber().equals(accountNumber))
                 .findFirst()
                 .orElse(null);
-    }       
+    }
+
     public void updateAccount(BankAccount updatedAccount) {
 
         List<BankAccount> accounts = loadAccounts();
@@ -175,15 +166,8 @@ public class DataManager {
                 return;
             }
         }
-    }    
+    }
 
-
-    /**
-     * Determines the account type for serialization.
-     *
-     * @param account bank account
-     * @return account type identifier
-     */
     private String determineAccountType(BankAccount account) {
 
         if (account instanceof ForeignCurrencySavingsAccount) {

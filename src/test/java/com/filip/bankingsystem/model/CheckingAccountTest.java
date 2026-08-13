@@ -1,8 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.model;
+
 import com.filip.bankingsystem.exception.InsufficientFundsException;
 import org.junit.jupiter.api.Test;
 
@@ -10,11 +7,9 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-/**
- *
- * @author UserUser
- */
+
 public class CheckingAccountTest {
+
     @Test
     void depositShouldIncreaseBalance() {
 
@@ -33,6 +28,7 @@ public class CheckingAccountTest {
                 account.getBalance()
         );
     }
+
     @Test
     void withdrawShouldThrowExceptionWhenFundsAreInsufficient() {
 
@@ -48,5 +44,5 @@ public class CheckingAccountTest {
                 InsufficientFundsException.class,
                 () -> account.withdraw(new BigDecimal("2000.00"))
         );
-    }    
+    }
 }

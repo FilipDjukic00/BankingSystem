@@ -1,27 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.model;
+
 import com.filip.bankingsystem.exception.InsufficientFundsException;
 import java.math.BigDecimal;
 import java.util.Currency;
 
-/**
- * Represents a foreign currency bank account.
- */
 public class ForeignCurrencyAccount extends BankAccount implements Reportable {
 
     private final Currency currency;
 
-    /**
-     * Creates a new foreign currency account.
-     *
-     * @param accountNumber unique account number
-     * @param owner account owner
-     * @param balance initial balance
-     * @param currencyCode ISO currency code (USD, EUR, CHF...)
-     */
     public ForeignCurrencyAccount(String accountNumber,
             String owner,
             BigDecimal balance,
@@ -37,12 +23,6 @@ public class ForeignCurrencyAccount extends BankAccount implements Reportable {
         this.currency = Currency.getInstance(currencyCode.toUpperCase());
     }
 
-    /**
-     * Withdraws money from the foreign currency account.
-     *
-     * @param amount amount to withdraw
-     * @throws InsufficientFundsException if there are not enough funds
-     */
     @Override
     public void withdraw(BigDecimal amount) throws InsufficientFundsException {
         validateAmount(amount);
@@ -62,11 +42,6 @@ public class ForeignCurrencyAccount extends BankAccount implements Reportable {
         );
     }
 
-    /**
-     * Generates a formatted report for the foreign currency account.
-     *
-     * @return account report as text
-     */
     @Override
     public String generateReport() {
         StringBuilder report = new StringBuilder();
@@ -103,11 +78,6 @@ public class ForeignCurrencyAccount extends BankAccount implements Reportable {
         return report.toString();
     }
 
-    /**
-     * Returns the account currency.
-     *
-     * @return account currency
-     */
     public Currency getCurrency() {
         return currency;
     }

@@ -1,9 +1,9 @@
 package com.filip.bankingsystem.ui;
 
-import com.filip.bankingsystem.exception.InsufficientFundsException;
 import com.filip.bankingsystem.model.*;
 import com.filip.bankingsystem.service.*;
-
+import com.filip.bankingsystem.repository.*;
+import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
@@ -15,7 +15,8 @@ public class Client {
     private final TransferService transferService = new TransferService();
     private BankAccount currentAccount;
     private final TransactionHistoryService historyService = new TransactionHistoryService();
-    
+    private final BankingService bankingService = new BankingService();
+
     public Client(DataManager dataManager) {
         this.dataManager = dataManager;
     }
@@ -43,7 +44,7 @@ public class Client {
 
             if (option == 1) {
 
-                List<BankAccount> accounts = dataManager.loadAccounts();
+                List<BankAccount> accounts = bankingService.getAllAccounts();
 
                 if (accounts.isEmpty()) {
                     System.out.println("No saved accounts found.");
@@ -100,9 +101,24 @@ public class Client {
 
             } else if (option == 2) {
 
-                currentAccount = createAccount();
-                dataManager.addAccount(currentAccount);
+                try {
 
+                    currentAccount = createAccount();
+
+                    bankingService.createAccount(currentAccount);
+
+                    dataManager.addAccount(currentAccount);
+
+                    System.out.println(
+                            "Account created successfully."
+                    );
+
+                } catch (Exception e) {
+
+                    System.out.println(
+                            "Account creation failed: " + e.getMessage()
+                    );
+                }
             } else {
 
                 System.out.println("Invalid option.\n");
@@ -123,7 +139,7 @@ public class Client {
                 continue;
             }
 
-            if (dataManager.findByAccountNumber(accountNumber) != null) {
+            if (bankingService.findAccount(accountNumber) != null) {
                 System.out.println("Account number already exists!");
                 accountNumber = "";
             }
@@ -132,7 +148,7 @@ public class Client {
 
         System.out.print("Enter owner name: ");
         String owner = scanner.nextLine();
-        
+
         System.out.print("Create a 4-digit PIN: ");
         String pin = scanner.nextLine();
 
@@ -149,17 +165,21 @@ public class Client {
         int type = readInt();
 
         return switch (type) {
-            case 2 -> createSavingsAccount(accountNumber, owner, balance, pin);
-            case 3 -> createForeignCurrencyAccount(accountNumber, owner, balance, pin);
-            case 4 -> createForeignCurrencySavingsAccount(accountNumber, owner, balance, pin);
-            default -> createCheckingAccount(accountNumber, owner, balance, pin);
+            case 2 ->
+                createSavingsAccount(accountNumber, owner, balance, pin);
+            case 3 ->
+                createForeignCurrencyAccount(accountNumber, owner, balance, pin);
+            case 4 ->
+                createForeignCurrencySavingsAccount(accountNumber, owner, balance, pin);
+            default ->
+                createCheckingAccount(accountNumber, owner, balance, pin);
         };
     }
 
     private CheckingAccount createCheckingAccount(String accountNumber,
-                                                  String owner,
-                                                  BigDecimal balance,
-                                                  String pin) {
+            String owner,
+            BigDecimal balance,
+            String pin) {
 
         System.out.print("Enter overdraft limit: ");
         BigDecimal overdraft = readBigDecimal();
@@ -168,9 +188,9 @@ public class Client {
     }
 
     private SavingsAccount createSavingsAccount(String accountNumber,
-                                                String owner,
-                                                BigDecimal balance,
-                                                String pin) {
+            String owner,
+            BigDecimal balance,
+            String pin) {
 
         System.out.print("Enter annual interest rate (example 0.05 for 5%): ");
         BigDecimal rate = readBigDecimal();
@@ -179,9 +199,9 @@ public class Client {
     }
 
     private ForeignCurrencyAccount createForeignCurrencyAccount(String accountNumber,
-                                                                String owner,
-                                                                BigDecimal balance,
-                                                                String pin) {
+            String owner,
+            BigDecimal balance,
+            String pin) {
 
         System.out.print("Enter currency code (EUR, USD, CHF...): ");
         String currency = scanner.nextLine();
@@ -190,9 +210,9 @@ public class Client {
     }
 
     private ForeignCurrencySavingsAccount createForeignCurrencySavingsAccount(String accountNumber,
-                                                                              String owner,
-                                                                              BigDecimal balance,
-                                                                              String pin) {
+            String owner,
+            BigDecimal balance,
+            String pin) {
 
         System.out.print("Enter currency code (EUR, USD, CHF...): ");
         String currency = scanner.nextLine();
@@ -223,19 +243,27 @@ public class Client {
             int option = readInt();
 
             switch (option) {
-                case 1 -> depositMoney();
-                case 2 -> withdrawMoney();
-                case 3 -> applyInterest();
-                case 4 -> showReport();
-                case 5 -> transferMoney();
-                case 6 -> showLastTransactions();
-                case 7 -> showMyTransactions();
+                case 1 ->
+                    depositMoney();
+                case 2 ->
+                    withdrawMoney();
+                case 3 ->
+                    applyInterest();
+                case 4 ->
+                    showReport();
+                case 5 ->
+                    transferMoney();
+                case 6 ->
+                    showLastTransactions();
+                case 7 ->
+                    showMyTransactions();
                 case 8 -> {
                     dataManager.updateAccount(currentAccount);
                     System.out.println("Data saved successfully.");
                     running = false;
                 }
-                default -> System.out.println("Invalid option.");
+                default ->
+                    System.out.println("Invalid option.");
             }
         }
     }
@@ -245,10 +273,20 @@ public class Client {
         System.out.print("Enter deposit amount: ");
         BigDecimal amount = readBigDecimal();
 
-        currentAccount.deposit(amount);
-        dataManager.updateAccount(currentAccount);
+        try {
 
-        System.out.println("Deposit successful.");
+            bankingService.deposit(currentAccount, amount);
+
+            dataManager.updateAccount(currentAccount);
+
+            System.out.println("Deposit successful.");
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "Deposit failed: " + e.getMessage()
+            );
+        }
     }
 
     private void withdrawMoney() {
@@ -257,13 +295,18 @@ public class Client {
         BigDecimal amount = readBigDecimal();
 
         try {
-            currentAccount.withdraw(amount);
+
+            bankingService.withdraw(currentAccount, amount);
+
             dataManager.updateAccount(currentAccount);
 
             System.out.println("Withdrawal successful.");
 
-        } catch (InsufficientFundsException e) {
-            System.out.println("Transaction rejected: " + e.getMessage());
+        } catch (Exception e) {
+
+            System.out.println(
+                    "Transaction rejected: " + e.getMessage()
+            );
         }
     }
 
@@ -272,80 +315,109 @@ public class Client {
         System.out.print("Recipient account number: ");
         String targetNumber = scanner.nextLine();
 
-        BankAccount receiver = dataManager.findByAccountNumber(targetNumber);
-
-        if (receiver == null) {
-            System.out.println("Recipient account not found.");
-            return;
-        }
-
-        if (receiver.getAccountNumber()
-                .equals(currentAccount.getAccountNumber())) {
-
-            System.out.println("You cannot transfer money to the same account.");
-            return;
-        }
-
         System.out.print("Amount: ");
         BigDecimal amount = readBigDecimal();
 
         try {
-            transferService.transfer(currentAccount, receiver, amount);
+
+            transferService.transferFromDatabase(
+                    currentAccount.getAccountNumber(),
+                    targetNumber,
+                    amount
+            );
+
+            currentAccount
+                    = new AccountRepository().findByAccountNumber(
+                            currentAccount.getAccountNumber()
+                    );
 
             dataManager.updateAccount(currentAccount);
-            dataManager.updateAccount(receiver);
 
             System.out.println("Transfer successful.");
 
         } catch (Exception e) {
-            System.out.println("Transfer failed: " + e.getMessage());
+
+            System.out.println(
+                    "Transfer failed: " + e.getMessage()
+            );
         }
     }
 
     private void applyInterest() {
 
-        if (currentAccount instanceof ForeignCurrencySavingsAccount foreignSavings) {
+        try {
 
-            foreignSavings.applyInterest();
+            bankingService.applyInterest(currentAccount);
+
             dataManager.updateAccount(currentAccount);
+
             System.out.println("Interest applied successfully.");
 
-        } else if (currentAccount instanceof SavingsAccount savings) {
+        } catch (Exception e) {
 
-            savings.applyInterest();
-            dataManager.updateAccount(currentAccount);
-            System.out.println("Interest applied successfully.");
-
-        } else {
-            System.out.println("This account type does not support interest calculation.");
+            System.out.println(
+                    "Interest calculation failed: " + e.getMessage()
+            );
         }
     }
 
     private void showReport() {
 
-        if (currentAccount instanceof Reportable reportable) {
+        BankAccount jsonAccount
+                = dataManager.findByAccountNumber(
+                        currentAccount.getAccountNumber()
+                );
+
+        if (jsonAccount == null) {
+            System.out.println(
+                    "JSON report data not found."
+            );
+            return;
+        }
+
+        System.out.println(
+                "\n=== LOCAL JSON REPORT ==="
+        );
+
+        if (jsonAccount instanceof Reportable reportable) {
             System.out.println(reportable.generateReport());
         } else {
-            System.out.println(currentAccount);
+            System.out.println(jsonAccount);
         }
     }
-    
+
     private void showLastTransactions() {
 
         System.out.println("\n=== LAST TRANSACTIONS ===");
 
-        var transactions = historyService.getLastTransactions(10);
+        try {
 
-        if (transactions.isEmpty()) {
-            System.out.println("No transactions available.");
-            return;
-        }
+            List<TransactionRecord> transactions
+                    = transferService.getTransactionHistory(
+                            currentAccount.getAccountNumber()
+                    );
 
-        for (TransactionRecord transaction : transactions) {
-            System.out.println(transaction);
+            System.out.println(
+                    "\n=== TRANSACTION HISTORY ==="
+            );
+
+            if (transactions.isEmpty()) {
+                System.out.println("No transactions found.");
+            } else {
+                for (TransactionRecord transaction : transactions) {
+                    System.out.println(transaction);
+                }
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                    "Error while loading SQL transaction history: "
+                    + e.getMessage()
+            );
         }
     }
-    
+
     private void showMyTransactions() {
 
         System.out.println("\n=== MY TRANSACTIONS ===");

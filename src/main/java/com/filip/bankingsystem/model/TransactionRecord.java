@@ -1,16 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.filip.bankingsystem.model;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import com.filip.bankingsystem.exception.InsufficientFundsException;
-/**
- *
- * @author UserUser
- */
+
 public class TransactionRecord {
+
     private String senderAccount;
     private String receiverAccount;
     private BigDecimal amount;
@@ -22,9 +16,10 @@ public class TransactionRecord {
     }
 
     public TransactionRecord(String senderAccount,
-                             String receiverAccount,
-                             BigDecimal amount,
-                             String type) {
+            String receiverAccount,
+            BigDecimal amount,
+            String type,
+            LocalDateTime timestamp) {
 
         this.senderAccount = senderAccount;
         this.receiverAccount = receiverAccount;
@@ -55,12 +50,12 @@ public class TransactionRecord {
 
     @Override
     public String toString() {
-            return "TransactionRecord{"
-                    + "type='" + type + "'"
-                    + ", senderAccount='" + senderAccount + "'"
-                    + ", receiverAccount='" + receiverAccount + "'"
-                    + ", amount=" + amount
-                    + ", timestamp=" + timestamp
-                    + "}";
-    } 
+        return "TransactionRecord{"
+                + "type='" + type + "'"
+                + ", senderAccount='" + senderAccount + "'"
+                + ", receiverAccount='" + receiverAccount + "'"
+                + ", amount=" + amount
+                + ", timestamp=" + timestamp
+                + "}";
+    }
 }
